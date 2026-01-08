@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Renal Nakil - Hedef İlaç Düzeyi Hesaplayıcı</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: radial-gradient(circle at top right, #1e3a8a20, transparent 40%), var(--bg);
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: #020617;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: #475569;
+    }
+
+    .pill {
+      background-color: rgba(59, 130, 246, 0.1);
+      color: #60a5fa;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    /* Output Styles */
+    .result-item {
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .result-note {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .result-meta {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .hint-box {
+      margin-top: 20px;
+      padding: 12px;
+      background-color: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #34d399;
+    }
+    
+    .warning-text {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      font-size: 0.75rem;
+      color: #475569;
+      text-align: center;
+    }
+
+    .copy-feedback {
+        position: absolute;
+        top: -30px;
+        right: 0;
+        background: var(--success);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+    }
+    .btn-group { position: relative; }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Renal Nakil İlaç Düzeyi Algoritması</h1>
+      <div class="subtitle">
+        Nakil sonrası süreye göre immünsupresif hedef düzeylerini hesaplayın.
+        <br>
+        <span class="warning-text">Dikkat:</span> Bu araç sadece bilgi amaçlıdır, tedavi protokolleri merkeze göre değişebilir.
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Input Section -->
+      <div class="card">
+        
+        <div class="form-group">
+          <label>Nakil Sonrası Süre</label>
+          <div class="input-row">
+            <input type="number" id="timeValue" value="6" min="0" step="0.1" style="flex: 1;">
+            <select id="timeUnit" style="width: 100px;">
+              <option value="months" selected>Ay</option>
+              <option value="years">Yıl</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>İlaç Seçimi</label>
+          <select id="drug">
+            <option value="tac">Tacrolimus (C0 / Trough)</option>
+            <option value="csa_c0">Siklosporin A (C0 / Trough)</option>
+            <option value="csa_c2">Siklosporin A (C2 / 2. Saat)</option>
+            <option value="eve">Everolimus (C0)</option>
+            <option value="siro">Sirolimus (C0)</option>
+            <option value="mpa_auc">Mycophenolate (MPA AUC)</option>
+          </select>
+        </div>
+
+        <!-- Conditional Inputs for Tacrolimus -->
+        <div id="tacOptions" style="display: none;">
+          <div class="form-group">
+            <label>İmmünolojik Risk</label>
+            <select id="risk">
+              <option value="standard">Standart / Düşük Risk</option>
+              <option value="high">Yüksek Risk (Rejeksiyon öyküsü, DSA+ vb.)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Kombinasyon Protokolü</label>
+            <select id="combo">
+              <option value="standard">Standart (MMF/MPA ± Steroid)</option>
+              <option value="with_mtor">mTOR İnhibitörü ile (CNI Minimizasyon)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn-primary" id="calcBtn">Hesapla</button>
+          <button class="btn-secondary" id="copyBtn">Sonucu Kopyala</button>
+          <div id="copyFeedback" class="copy-feedback">Kopyalandı!</div>
+        </div>
+
+        <div style="margin-top: 15px; display: flex; align-items: center; justify-content: space-between;">
+             <span class="pill" id="phaseDisplay">Faz: --</span>
+        </div>
+
+        <div class="hint-box">
+            <b>İpucu:</b> Sonuçlar genellikle <b>ng/mL</b> birimindedir. Mycophenolate için <b>mg·h/L</b> kullanılır.
+        </div>
+
+      </div>
+
+      <!-- Output Section -->
+      <div class="card" id="outputCard">
+        <label style="margin-bottom: 12px; display:block;">HEDEF ARALIKLAR</label>
+        <div id="outputContent">
+          <!-- JS will populate this -->
+          <div style="color: var(--text-muted); font-style: italic;">Hesapla butonuna basınız...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+        Her hasta bireysel değerlendirilmelidir. Enfeksiyon, toksisite veya ilaç etkileşimleri hedefleri değiştirir.
+    </div>
+  </div>
+
+<script>
+  // --- DOM Elements ---
+  const el = (id) => document.getElementById(id);
+  
+  // --- Helpers ---
+  function getMonths() {
+    const val = parseFloat(el("timeValue").value);
+    const unit = el("timeUnit").value;
+    if (isNaN(val) || val < 0) return null;
+    return unit === "years" ? val * 12 : val;
+  }
+
+  function getPhase(months) {
+    if (months === null) return { key: "na", text: "Hesaplanamadı" };
+    if (months < 3) return { key: "early", text: "0-3 Ay (Erken Faz)" };
+    if (months < 12) return { key: "mid", text: "3-12 Ay (Ara Faz)" };
+    return { key: "late", text: ">12 Ay (Geç/Stabil Faz)" };
+  }
+
+  function rangeText(min, max, unit="ng/mL") {
+    return { text: `${min} – ${max} ${unit}`, min, max, unit };
+  }
+
+  // --- Logic Engine ---
+  function calculate() {
+    const months = getMonths();
+    const phase = getPhase(months);
+    const drug = el("drug").value;
+    const risk = el("risk").value;
+    const combo = el("combo").value;
+
+    // Update UI Phase
+    el("phaseDisplay").textContent = `Faz: ${phase.text}`;
+
+    let results = [];
+    const commonDisclaimer = "Bu değerler rehber niteliğindedir. Klinik durum esastır.";
+
+    if (months === null) {
+      renderResults([{ title: "Hata", value: "Geçersiz Süre", note: "Lütfen geçerli bir süre giriniz." }]);
+      return;
+    }
+
+    // --- Tacrolimus Logic ---
+    if (drug === "tac") {
+      if (phase.key === "early") {
+        if (combo === "with_mtor") {
+          results.push({ title: "Tacrolimus (C0)", value: rangeText(5, 8), note: "mTOR ile CNI minimizasyonu (erken dönem)." });
+        } else if (risk === "high") {
+          results.push({ title: "Tacrolimus (C0)", value: rangeText(10, 15), note: "Yüksek immünolojik risk nedeniyle yüksek hedef." });
+        } else {
+          results.push({ title: "Tacrolimus (C0)", value: rangeText(8, 12), note: "Standart risk, post-op erken dönem." });
+        }
+      } else if (phase.key === "mid") {
+        if (combo === "with_mtor") {
+          results.push({ title: "Tacrolimus (C0)", value: rangeText(3, 6), note: "mTOR kombinasyonunda azaltılmış doz." });
+        } else {
+          results.push({ title: "Tacrolimus (C0)", value: rangeText(5, 8), note: "Ara dönem standart hedef." });
+        }
+      } else { // late
+        if (combo === "with_mtor") {
+          results.push({ title: "Tacrolimus (C0)", value: rangeText(2, 5), note: "Geç dönem, minimizasyon protokolü." });
+        } else {
+          results.push({ title: "Tacrolimus (C0)", value: rangeText(4, 7), note: "Geç dönem, stabil hasta." });
+          results.push({ title: "Alternatif", value: rangeText(3, 5), note: "Uzun dönem çok düşük riskli/stabil hastalarda." });
+        }
+      }
+    }
+
+    // --- Cyclosporine Logic ---
+    else if (drug === "csa_c0") {
+      if (phase.key === "early") results.push({ title: "CsA (C0)", value: rangeText(200, 300), note: "İlk 3 ay hedefi." });
+      else if (phase.key === "mid") results.push({ title: "CsA (C0)", value: rangeText(100, 250), note: "3-12 ay hedefi." });
+      else results.push({ title: "CsA (C0)", value: rangeText(75, 150), note: "1 yıl sonrası idame." });
+    }
+    else if (drug === "csa_c2") {
+      if (phase.key === "early") results.push({ title: "CsA (C2)", value: rangeText(800, 1000), note: "İlk 3 ay (2. saat düzeyi)." });
+      else if (phase.key === "mid") results.push({ title: "CsA (C2)", value: rangeText(600, 800), note: "3-12 ay hedefi." });
+      else results.push({ title: "CsA (C2)", value: rangeText(400, 600), note: "1 yıl sonrası idame." });
+    }
+
+    // --- mTOR & MPA Logic ---
+    else if (drug === "eve") {
+      results.push({ title: "Everolimus (C0)", value: rangeText(3, 8), note: "CNI ile kombine edildiğinde CNI dozu azaltılmalıdır." });
+    }
+    else if (drug === "siro") {
+      if (months < 12) results.push({ title: "Sirolimus (C0)", value: rangeText(5, 10), note: "İlk yıl hedefi." });
+      else results.push({ title: "Sirolimus (C0)", value: rangeText(4, 8), note: "İdame dönem." });
+    }
+    else if (drug === "mpa_auc") {
+      results.push({ title: "MPA AUC (0-12h)", value: rangeText(30, 60, "mg·h/L"), note: "Doz ayarlaması genellikle lökopeni/GİS yan etkilerine göre yapılır." });
+    }
+
+    // Add disclaimer to all
+    results.push({ meta: true, text: commonDisclaimer });
+    
+    renderResults(results);
+  }
+
+  // --- Rendering ---
+  function renderResults(data) {
+    const container = el("outputContent");
+    container.innerHTML = "";
+
+    data.forEach(item => {
+      if (item.meta) {
+        const div = document.createElement("div");
+        div.className = "result-meta";
+        div.textContent = item.text;
+        container.appendChild(div);
+      } else {
+        const div = document.createElement("div");
+        div.className = "result-item";
+        
+        // Handle value object or string
+        const valText = typeof item.value === 'object' ? item.value.text : item.value;
+
+        div.innerHTML = `
+          <div class="result-title">${item.title}</div>
+          <div class="result-value">${valText}</div>
+          <div class="result-note">${item.note}</div>
+        `;
+        container.appendChild(div);
+      }
+    });
+  }
+
+  // --- UI Interactions ---
+  function updateVisibility() {
+    const isTac = el("drug").value === "tac";
+    el("tacOptions").style.display = isTac ? "block" : "none";
+  }
+
+  function copyToClipboard() {
+    const outputDiv = el("outputContent");
+    if (!outputDiv.innerText.trim()) return;
+
+    const summary = `Nakil Süresi: ${el("timeValue").value} ${el("timeUnit").value}\nİlaç: ${el("drug").options[el("drug").selectedIndex].text}\n\nSONUÇLAR:\n${outputDiv.innerText}`;
+
+    // Fallback for iFrame/Older browsers
+    const textArea = document.createElement("textarea");
+    textArea.value = summary;
+    document.body.appendChild(textArea);
+    textArea.select();
+    try {
+        document.execCommand('copy');
+        showCopyFeedback();
+    } catch (err) {
+        console.error('Copy failed', err);
+        alert("Kopyalama başarısız oldu.");
+    }
+    document.body.removeChild(textArea);
+  }
+
+  function showCopyFeedback() {
+      const fb = el("copyFeedback");
+      fb.style.opacity = "1";
+      setTimeout(() => { fb.style.opacity = "0"; }, 2000);
+  }
+
+  // --- Events ---
+  el("calcBtn").addEventListener("click", calculate);
+  el("drug").addEventListener("change", updateVisibility);
+  el("timeUnit").addEventListener("change", calculate);
+  el("copyBtn").addEventListener("click", copyToClipboard);
+  
+  // Enter key support
+  document.querySelectorAll("input").forEach(input => {
+      input.addEventListener("keyup", (e) => {
+          if (e.key === "Enter") calculate();
+      });
+  });
+
+  // Init
+  updateVisibility();
+  calculate(); // Run once on load
+
+</script>
+</body>
+</html>
